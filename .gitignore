@@ -1,0 +1,6 @@
+# 根目录一律忽略，只放行 index.html
+/*
+!/index.html
+
+# .gitignore 自己得能被提交，否则这份规则一 clone 就没了
+!/.gitignore

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>groundgrounder — Android 文本工具与互动叙事引擎</title>
+<meta name="description" content="groundgrounder 的公开仓库：TextNote、MarkNote、tavernpi。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF9F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0E0F" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="groundgrounder — Android 文本工具与互动叙事引擎">
+<meta property="og:description" content="TextNote、MarkNote、tavernpi。">
+<meta property="og:url" content="https://github.com/groundgrounder">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23CC3823'/></svg>">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ---------------------------------------------------------------
+   名字 / 账号 / 链接 见下方 HTML 里带 data-edit 注释的位置
+   --------------------------------------------------------------- */
+:root{
+  --paper:#FAF9F7;
+  --paper-glass:rgba(250,249,247,.8);
+  --ink:#141414;
+  --ink-soft:#5C5A57;
+  --ink-faint:#6F6C68;
+  --rule:rgba(20,20,20,.16);
+  --rule-soft:rgba(20,20,20,.08);
+  --accent:#CC3823;
+
+  --sans:"Helvetica Neue",Helvetica,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+
+  --maxw:1080px;
+  --pad:clamp(1.25rem,5vw,4.5rem);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0E0E0F;
+    --paper-glass:rgba(14,14,15,.76);
+    --ink:#F2F0ED;
+    --ink-soft:#A7A4A0;
+    --ink-faint:#807D79;
+    --rule:rgba(242,240,237,.2);
+    --rule-soft:rgba(242,240,237,.09);
+    --accent:#FF6047;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  font-feature-settings:"kern" 1,"liga" 1,"tnum" 1;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+
+.wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:var(--pad)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+.skip{position:absolute;left:-9999px;top:0;z-index:100}
+.skip:focus{
+  left:1rem;top:1rem;padding:.55rem 1rem;border-radius:4px;
+  background:var(--ink);color:var(--paper);font-size:.85rem;text-decoration:none;
+}
+
+/* ---------- 顶栏 ---------- */
+.masthead{
+  position:sticky;top:0;z-index:50;
+  background:var(--paper-glass);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px);
+  backdrop-filter:saturate(1.6) blur(14px);
+  border-bottom:1px solid transparent;
+  transition:border-color .25s ease;
+}
+.masthead.is-stuck{border-bottom-color:var(--rule)}
+.masthead-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1.25rem;min-height:4.25rem;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:.55rem;
+  font-size:.82rem;font-weight:600;letter-spacing:.02em;
+  text-decoration:none;
+}
+.brand::before{
+  content:"";width:.5rem;height:.5rem;background:var(--accent);
+  flex:none;transform:translateY(-1px);
+}
+.nav{display:flex;align-items:center;gap:clamp(.8rem,2.6vw,1.6rem)}
+.nav a{
+  font-size:.8rem;letter-spacing:.03em;color:var(--ink-soft);
+  text-decoration:none;transition:color .2s ease;white-space:nowrap;
+}
+.nav a:hover{color:var(--ink)}
+.nav .nav-ext{color:var(--ink)}
+
+/* ---------- 首屏 ---------- */
+.hero{padding-block:clamp(3.5rem,11vw,8rem) clamp(2.5rem,6vw,4.5rem)}
+.name{
+  margin:0;
+  /* 账号名是长字串（实测约 7.1em 宽），字号按整行宽定上限，避免撑破网格 */
+  font-size:clamp(2.25rem,9.2vw,7.25rem);
+  line-height:.9;
+  letter-spacing:-.045em;
+  font-weight:600;
+}
+.hero-body{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(2rem,6vw,4rem);
+  align-items:start;
+  margin-top:clamp(1.5rem,3.5vw,2.25rem);
+}
+.lede{
+  margin:clamp(1.4rem,3.5vw,2.1rem) 0 0;
+  max-width:28rem;
+  font-size:clamp(1rem,2vw,1.2rem);
+  line-height:1.65;
+  color:var(--ink-soft);
+  text-wrap:pretty;
+}
+
+.facts{margin:0;border-top:1px solid var(--rule)}
+.facts>div{
+  display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:1rem;
+  padding-block:.7rem;border-bottom:1px solid var(--rule-soft);
+}
+.facts dt{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-faint);padding-top:.22em;
+}
+.facts dd{margin:0;font-size:.88rem;line-height:1.5;color:var(--ink)}
+.facts a{text-decoration:none;border-bottom:1px solid var(--rule);transition:border-color .2s,color .2s}
+.facts a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ---------- 区块 ---------- */
+.section{padding-block:clamp(2.5rem,6vw,4.5rem);scroll-margin-top:5rem}
+.sec-head{
+  display:flex;align-items:baseline;gap:.85rem;
+  padding-bottom:1rem;border-bottom:1px solid var(--ink);
+}
+.sec-idx{
+  font-family:var(--mono);font-size:.72rem;font-weight:600;
+  letter-spacing:.08em;color:var(--accent);
+}
+.sec-title{margin:0;font-size:.95rem;font-weight:600;letter-spacing:.02em}
+.sec-note{
+  margin-left:auto;font-family:var(--mono);font-size:.7rem;
+  letter-spacing:.06em;color:var(--ink-faint);
+}
+/* 项目列表加载失败 / noscript 提示 */
+.sec-status{
+  margin:0;padding-block:1.3rem;max-width:64ch;
+  font-size:.88rem;line-height:1.65;color:var(--ink-soft);
+  text-wrap:pretty;
+}
+.sec-status a{
+  color:var(--accent);text-decoration:none;
+  border-bottom:1px solid currentColor;
+}
+.sec-status a:hover{border-bottom-color:transparent}
+
+/* ---------- 项目列表 ---------- */
+.projects{list-style:none;margin:0;padding:0}
+.projects>li{border-bottom:1px solid var(--rule-soft)}
+.proj{
+  display:grid;
+  grid-template-columns:3.1rem minmax(0,1fr) auto;
+  gap:clamp(1rem,3vw,2rem);
+  align-items:start;
+  padding-block:clamp(1.5rem,3.2vw,2.1rem);
+  text-decoration:none;
+}
+.proj-idx{
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;
+  color:var(--ink-faint);padding-top:.45rem;transition:color .25s ease;
+}
+.proj-title{
+  margin:0;display:flex;align-items:center;gap:.45rem;
+  font-size:clamp(1.35rem,3.4vw,1.85rem);
+  font-weight:600;letter-spacing:-.02em;line-height:1.15;
+  transition:color .25s ease;
+}
+/* 仓库名是不可断词的长串，留一道断行保险，避免窄屏撑破网格 */
+.proj-title .pn{min-width:0;overflow-wrap:anywhere}
+.proj-title .ar{
+  font-size:.62em;color:var(--accent);
+  opacity:0;transform:translate(-5px,5px);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.proj-desc{
+  margin:.65rem 0 0;max-width:64ch;
+  font-size:.93rem;line-height:1.65;color:var(--ink-soft);
+  text-wrap:pretty;
+}
+.proj-tags{
+  display:flex;flex-wrap:wrap;list-style:none;margin:.9rem 0 0;padding:0;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--ink-faint);
+}
+.proj-tags li+li::before{content:"·";margin:0 .5rem;opacity:.55}
+.proj-meta{
+  display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-faint);
+  white-space:nowrap;padding-top:.35rem;
+}
+@media (hover:hover){
+  .proj:hover .proj-title,
+  .proj:hover .proj-idx{color:var(--accent)}
+  .proj:hover .ar{opacity:1;transform:translate(0,0)}
+  .proj:hover .proj-desc{color:var(--ink)}
+}
+
+/* ---------- 联系 ---------- */
+.contact{padding-top:clamp(1.75rem,4vw,2.5rem)}
+.contact-link{
+  display:inline-flex;align-items:center;gap:.45rem;
+  width:fit-content;
+  font-size:clamp(1.3rem,3.8vw,2rem);
+  font-weight:600;letter-spacing:-.02em;
+  text-decoration:none;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-size:0% 1px;background-repeat:no-repeat;background-position:0 100%;
+  transition:background-size .35s var(--ease),color .25s ease;
+}
+.contact-link .ar{font-size:.6em;color:var(--accent)}
+.contact-link:hover{color:var(--accent);background-size:100% 1px}
+.contact-note{
+  margin:1.1rem 0 0;font-size:.88rem;line-height:1.6;
+  color:var(--ink-soft);max-width:46ch;
+}
+
+/* ---------- 页脚 ---------- */
+.footer{
+  margin-top:clamp(3.5rem,9vw,6.5rem);
+  border-top:1px solid var(--rule);
+  padding-block:1.5rem;
+}
+.footer-inner{
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:1rem;flex-wrap:wrap;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-faint);
+}
+.footer a{text-decoration:none;transition:color .2s ease}
+.footer a:hover{color:var(--accent)}
+
+/* ---------- 入场 ---------- */
+.js [data-reveal]{
+  opacity:0;transform:translateY(10px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease);
+  transition-delay:var(--d,0ms);
+}
+.js [data-reveal].is-in{opacity:1;transform:none}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:820px){
+  .hero-body{grid-template-columns:1fr;gap:2rem}
+}
+@media (max-width:640px){
+  .proj{grid-template-columns:2.25rem minmax(0,1fr);row-gap:.7rem}
+  .proj-meta{
+    grid-column:2;flex-direction:row;align-items:center;gap:.9rem;
+    padding-top:0;
+  }
+  .facts>div{grid-template-columns:4rem minmax(0,1fr)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js [data-reveal]{opacity:1;transform:none;transition:none}
+  .proj-title .ar{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">跳到主内容</a>
+
+<header class="masthead" id="top">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="#top">groundgrounder</a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#work">项目</a>
+      <a href="#contact">联系</a>
+      <!-- data-edit: GitHub 链接 -->
+      <a class="nav-ext" href="https://github.com/groundgrounder" target="_blank" rel="noopener">GitHub <span class="ar">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <h1 class="name" data-reveal>groundgrounder</h1>
+
+      <div class="hero-body">
+        <p class="lede" data-reveal style="--d:80ms">Android 文本工具与互动叙事引擎。</p>
+
+        <dl class="facts" data-reveal style="--d:160ms">
+          <!-- data-edit: 技术信息栏 -->
+          <div><dt>技术栈</dt><dd>Android · Kotlin · Compose</dd></div>
+          <div><dt>也在用</dt><dd>TypeScript · Node</dd></div>
+          <div><dt>仓库</dt><dd><a href="https://github.com/groundgrounder" target="_blank" rel="noopener">github.com/groundgrounder</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="sec-idx">01</span>
+        <h2 class="sec-title">项目</h2>
+        <span class="sec-note" id="work-note"></span>
+      </div>
+
+      <!-- 列表在运行时从 GitHub API 拉取并渲染，见文末脚本 -->
+      <ol class="projects" id="work-list"></ol>
+      <p class="sec-status" id="work-status" hidden></p>
+
+      <noscript>
+        <p class="sec-status">项目列表由 JavaScript 从 GitHub API 实时获取。未启用 JavaScript 时，请直接访问
+          <a href="https://github.com/groundgrounder" target="_blank" rel="noopener">github.com/groundgrounder</a>。</p>
+      </noscript>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="sec-idx">02</span>
+        <h2 class="sec-title">联系</h2>
+        <span class="sec-note">Issues 优先</span>
+      </div>
+
+      <div class="contact">
+        <!-- data-edit: 主要联系方式 -->
+        <a class="contact-link" href="https://github.com/groundgrounder" target="_blank" rel="noopener" data-reveal>github.com/groundgrounder <span class="ar">↗</span></a>
+        <p class="contact-note" data-reveal style="--d:80ms">问题与建议请走对应仓库的 Issues，那里能看到上下文，也方便留下结论。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>© <span id="yr">2026</span> groundgrounder</span>
+    <a href="#top">回到顶部 ↑</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 顶栏：滚过顶部后加分隔线 ---------- */
+  var bar = document.querySelector('.masthead');
+  var onScroll = function(){
+    bar.classList.toggle('is-stuck', window.scrollY > 8);
+  };
+  onScroll();
+  addEventListener('scroll', onScroll, {passive:true});
+
+  /* ---------- 入场动画 ---------- */
+  var io = null, revealBroken = false;
+
+  function revealAll(){
+    document.querySelectorAll('[data-reveal]:not(.is-in)').forEach(function(el){
+      el.classList.add('is-in');
+    });
+  }
+  // 动态插入的节点也走同一套；项目列表是运行时渲染的
+  function observeReveals(root){
+    var items = (root || document).querySelectorAll('[data-reveal]:not(.is-in)');
+    if (!io || revealBroken) { items.forEach(function(el){ el.classList.add('is-in'); }); return; }
+    items.forEach(function(el){ io.observe(el); });
+  }
+
+  if (!('IntersectionObserver' in window)) {
+    revealBroken = true;
+    revealAll();
+  } else {
+    var ioFired = false;
+    io = new IntersectionObserver(function(entries){
+      ioFired = true;
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
+    observeReveals(document);
+    // 兜底：入场动画若没能接管，绝不让内容停在透明状态
+    setTimeout(function(){
+      if (!ioFired) { revealBroken = true; revealAll(); }
+    }, 1200);
+  }
+
+  /* ---------- 项目列表：运行时从 GitHub API 取 ---------- */
+  var USER = 'groundgrounder';
+  var API  = 'https://api.github.com/users/' + USER + '/repos?per_page=100&sort=pushed&direction=desc';
+  var CACHE_KEY = 'gg:repos';
+  var CACHE_TTL = 10 * 60 * 1000;   // 10 分钟内复用缓存，省未认证的 60 次/小时额度
+
+  var list   = document.getElementById('work-list');
+  var note   = document.getElementById('work-note');
+  var status = document.getElementById('work-status');
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function ym(iso){
+    var d = new Date(iso);
+    return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2);
+  }
+  function tagsOf(r){
+    var t = [];
+    if (r.language) t.push(r.language);
+    var lic = r.license && r.license.spdx_id;
+    if (lic && lic !== 'NOASSERTION') t.push(lic);
+    if (r.archived) t.push('已归档');
+    return t;
+  }
+
+  function render(repos){
+    list.innerHTML = repos.map(function(r, i){
+      var desc = r.description || '';   // 描述直接来自 GitHub，没写就不渲染这一行
+      var tags = tagsOf(r);
+      return '<li data-reveal>'
+        + '<a class="proj" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">'
+        +   '<span class="proj-idx">' + ('0' + (i + 1)).slice(-2) + '</span>'
+        +   '<div>'
+        +     '<h3 class="proj-title"><span class="pn">' + esc(r.name) + '</span><span class="ar">↗</span></h3>'
+        +     (desc ? '<p class="proj-desc">' + esc(desc) + '</p>' : '')
+        +     (tags.length
+                ? '<ul class="proj-tags">' + tags.map(function(t){
+                    return '<li>' + esc(t) + '</li>';
+                  }).join('') + '</ul>'
+                : '')
+        +   '</div>'
+        +   '<div class="proj-meta">'
+        +     (r.pushed_at ? '<span>更新 ' + ym(r.pushed_at) + '</span>' : '')
+        +     (r.stargazers_count > 0 ? '<span>' + r.stargazers_count + ' stars</span>' : '')
+        +   '</div>'
+        + '</a></li>';
+    }).join('');
+    observeReveals(list);
+  }
+
+  function finish(repos){
+    if (!repos.length) {
+      note.textContent = '暂无公开仓库';
+      return;
+    }
+    render(repos);
+    note.textContent = repos.length + ' 个公开仓库';
+  }
+
+  function fail(reason){
+    note.textContent = '';
+    status.hidden = false;
+    // 少数浏览器会拦截 file:// 页面的跨域请求，提一句免得往别处找原因
+    var hint = location.protocol === 'file:'
+      ? '　若浏览器拦截了 file:// 页面的跨域请求，改用本地服务器预览即可。'
+      : '';
+    status.innerHTML = '项目列表加载失败'
+      + (reason ? '（' + esc(reason) + '）' : '')
+      + '，可刷新重试，或'
+      + '<a href="https://github.com/' + esc(USER) + '" target="_blank" rel="noopener">直接去 GitHub 查看 ↗</a>'
+      + hint;
+  }
+
+  function cacheGet(){
+    try {
+      var o = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (o && (Date.now() - o.t) < CACHE_TTL) return o.d;
+    } catch (e) {}
+    return null;
+  }
+  function cacheSet(d){
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({t: Date.now(), d: d})); } catch (e) {}
+  }
+
+  function load(){
+    var cached = cacheGet();
+    if (cached) { finish(cached); return; }
+
+    var settled = false;
+    var timer = setTimeout(function(){ settle('请求超时'); }, 12000);
+    // 返回 true 表示这次可以继续渲染；返回 null 说明已超时或已失败
+    function settle(errMsg){
+      if (settled) return null;
+      settled = true;
+      clearTimeout(timer);
+      if (errMsg) fail(errMsg);
+      return errMsg ? null : true;
+    }
+
+    fetch(API)
+      .then(function(res){
+        if (!res.ok) {
+          throw new Error(res.status === 403 || res.status === 429
+            ? 'GitHub API 限流' : 'HTTP ' + res.status);
+        }
+        return res.json();
+      })
+      .then(function(repos){
+        // 排除 fork 与 profile 仓库（与用户名同名那个）
+        var picked = repos.filter(function(r){
+          return !r.fork && r.name.toLowerCase() !== USER.toLowerCase();
+        });
+        cacheSet(picked);
+        if (!settle()) return;
+        finish(picked);
+      })
+      .catch(function(err){
+        settle(err && err.message ? err.message : '网络错误');
+      });
+  }
+  load();
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+})();
+</script>
+
+</body>
+</html>
