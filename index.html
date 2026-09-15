@@ -173,7 +173,12 @@ a{color:inherit}
 
 /* ---------- 项目列表 ---------- */
 .projects{list-style:none;margin:0;padding:0}
-.projects>li{border-bottom:1px solid var(--rule-soft)}
+.projects>li{
+  border-bottom:1px solid var(--rule-soft);
+  /* 运行时插入的行只做位移入场：刻意不碰 opacity，动画不跑也只是差几像素，绝不会不可见 */
+  animation:rowIn .5s var(--ease) both;
+}
+@keyframes rowIn{from{transform:translateY(8px)}to{transform:none}}
 .proj{
   display:grid;
   grid-template-columns:3.1rem minmax(0,1fr) auto;
@@ -282,6 +287,7 @@ a{color:inherit}
   html{scroll-behavior:auto}
   .js [data-reveal]{opacity:1;transform:none;transition:none}
   .proj-title .ar{opacity:1;transform:none;transition:none}
+  .projects>li{animation:none}
 }
 </style>
 </head>
@@ -384,9 +390,8 @@ a{color:inherit}
       el.classList.add('is-in');
     });
   }
-  // 动态插入的节点也走同一套；项目列表是运行时渲染的
-  function observeReveals(root){
-    var items = (root || document).querySelectorAll('[data-reveal]:not(.is-in)');
+  function observeReveals(){
+    var items = document.querySelectorAll('[data-reveal]:not(.is-in)');
     if (!io || revealBroken) { items.forEach(function(el){ el.classList.add('is-in'); }); return; }
     items.forEach(function(el){ io.observe(el); });
   }
@@ -402,7 +407,7 @@ a{color:inherit}
         if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
       });
     }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
-    observeReveals(document);
+    observeReveals();
     // 兜底：入场动画若没能接管，绝不让内容停在透明状态
     setTimeout(function(){
       if (!ioFired) { revealBroken = true; revealAll(); }
@@ -441,7 +446,7 @@ a{color:inherit}
     list.innerHTML = repos.map(function(r, i){
       var desc = r.description || '';   // 描述直接来自 GitHub，没写就不渲染这一行
       var tags = tagsOf(r);
-      return '<li data-reveal>'
+      return '<li>'
         + '<a class="proj" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">'
         +   '<span class="proj-idx">' + ('0' + (i + 1)).slice(-2) + '</span>'
         +   '<div>'
@@ -459,7 +464,8 @@ a{color:inherit}
         +   '</div>'
         + '</a></li>';
     }).join('');
-    observeReveals(list);
+    // 刻意不给这些行挂 data-reveal：它们的可见性不能依赖 IntersectionObserver 回调
+    // （IO 没送达时整列会停在透明状态，而右上角还写着「N 个公开仓库」）
   }
 
   function finish(repos){
