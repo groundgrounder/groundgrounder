@@ -20,7 +20,5 @@
     <a href="https://groundgrounder.github.io/Hortus/">Hortus Website</a>
     &nbsp;·&nbsp;
     <a href="https://github.com/groundgrounder/Yggdrasill/releases">Yggdrasill Releases</a>
-    &nbsp;·&nbsp;
-    Earlier Android editor: <a href="https://github.com/groundgrounder/MarkNote">MarkNote</a>
   </sub>
 </p>
