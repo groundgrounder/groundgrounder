@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="172" viewBox="0 0 900 172" role="img" aria-label="groundgrounder — Local-first tools built around plain text">
+  <defs>
+    <clipPath id="hero-clip-dark">
+      <rect x="0.75" y="0.75" width="898.5" height="170.5" rx="14"/>
+    </clipPath>
+    <style>
+      .line-in {
+        stroke-dasharray: 180;
+        stroke-dashoffset: 0;
+        animation: strokeReveal 1.3s cubic-bezier(.22,.61,.36,1) both;
+      }
+      .line-in-d { animation-delay: .18s; }
+      @keyframes strokeReveal {
+        0% { stroke-dashoffset: 180; }
+        100% { stroke-dashoffset: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .line-in { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <g clip-path="url(#hero-clip-dark)">
+    <rect x="0.75" y="0.75" width="898.5" height="170.5" rx="14" fill="#141413"/>
+
+    <!-- Quiet pure-geometry Swiss architectural mark on the right -->
+    <g transform="translate(768, 86)" fill="none">
+      <circle cx="0" cy="0" r="62" stroke="#2B2A27" stroke-width="1"/>
+      <circle cx="0" cy="0" r="36" stroke="#2B2A27" stroke-width="0.9"/>
+      <line x1="-82" y1="0" x2="82" y2="0" stroke="#2B2A27" stroke-width="0.8"/>
+      <line x1="0" y1="-74" x2="0" y2="74" stroke="#2B2A27" stroke-width="0.8"/>
+      <path class="line-in" d="M -44 44 L 44 -44" stroke="#F0EFEA" stroke-opacity="0.24" stroke-width="1.2" stroke-linecap="round"/>
+      <circle class="line-in line-in-d" cx="0" cy="0" r="14" stroke="#F0EFEA" stroke-opacity="0.24" stroke-width="1.2"/>
+      <circle cx="25.5" cy="-25.5" r="2.8" fill="#E85D4A"/>
+    </g>
+
+    <!-- Single tiny editorial square mark + wordmark + one calm line -->
+    <rect x="38" y="42" width="6" height="6" rx="1" fill="#E85D4A"/>
+    <text x="52" y="48.5" fill="#6D6A64" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.4">OPEN SOURCE · LOCAL-FIRST</text>
+
+    <text x="36" y="101" fill="#F0EFEA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="44" font-weight="600" letter-spacing="-1.6">groundgrounder</text>
+    <text x="38" y="132" fill="#9E9B94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400">Native tools and Agent workflows built on open plain-text files.</text>
+  </g>
+
+  <rect x="0.75" y="0.75" width="898.5" height="170.5" rx="14" fill="none" stroke="#272624" stroke-width="1.1"/>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="442" height="186" viewBox="0 0 442 186" role="img" aria-label="Yggdrasill — AI writing and roleplay workbench built on open plain-text worldbooks and causal timelines">
+  <defs>
+    <clipPath id="fc-01-light">
+      <rect x="0.75" y="0.75" width="440.5" height="184.5" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#fc-01-light)">
+    <rect x="0.75" y="0.75" width="440.5" height="184.5" rx="14" fill="#FAFAF8"/>
+
+    <!-- Whisper-quiet blind-deboss geometric watermark -->
+    <g opacity="0.07" stroke="#161615" fill="none">
+      <g transform="translate(376, 88) scale(0.92)">
+        <path d="M 0 38 L 0 -34" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 0 10 C -18 2, -30 -12, -36 -30" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 0 10 C 18 2, 30 -12, 36 -30" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M -38 42 Q -18 32 0 44 Q 18 32 38 42" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- Top index + arrow -->
+    <text x="28" y="34" fill="#8C8982" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.8">01</text>
+    <path d="M 404 34 L 413 25 M 406.5 25 L 413 25 L 413 31.5" fill="none" stroke="#8C8982" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Title + clean 2-line max description -->
+    <text x="28" y="74" fill="#161615" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6">Yggdrasill</text>
+    <text x="28" y="102" fill="#5E5C57" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.2">AI writing and roleplay workbench built on</text>
+    <text x="28" y="122" fill="#5E5C57" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.2">open plain-text worldbooks and causal timelines.</text>
+
+    <!-- Hairline + quiet metadata -->
+    <line x1="28" y1="145" x2="414" y2="145" stroke="#ECEAE4" stroke-width="1"/>
+    <text x="28" y="167" fill="#8C8982" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.2">macOS · Linux · Windows · Mobile · CLI</text>
+    <text x="414" y="167" text-anchor="end" fill="#8C8982" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.2">AGPL-3.0</text>
+  </g>
+
+  <rect x="0.75" y="0.75" width="440.5" height="184.5" rx="14" fill="none" stroke="#E5E3DD" stroke-width="1.1"/>
+</svg>

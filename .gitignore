@@ -1,6 +1,9 @@
-# 根目录一律忽略，只放行 index.html
+# 根目录默认忽略，仅放行个人主页相关公开文件
 /*
 !/index.html
+!/README.md
+!/assets/
+!/assets/*.svg
 
 # .gitignore 自己得能被提交，否则这份规则一 clone 就没了
 !/.gitignore

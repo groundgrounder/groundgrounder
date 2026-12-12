@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="442" height="186" viewBox="0 0 442 186" role="img" aria-label="Hortus — Offline native Markdown app powered by one Rust core">
+  <defs>
+    <clipPath id="fc-02-dark">
+      <rect x="0.75" y="0.75" width="440.5" height="184.5" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#fc-02-dark)">
+    <rect x="0.75" y="0.75" width="440.5" height="184.5" rx="14" fill="#141413"/>
+
+    <!-- Whisper-quiet blind-deboss geometric watermark -->
+    <g opacity="0.08" stroke="#F0EFEA" fill="none">
+      <g transform="translate(376, 86) scale(0.92)">
+        <path d="M -34 34 C -34 -8, -8 -34, 34 -34 C 34 8, 8 34, -34 34 Z" stroke-width="1.8"/>
+        <line x1="-28" y1="28" x2="22" y2="-22" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="-8" y1="8" x2="18" y2="8" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="6" y1="-6" x2="26" y2="-6" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- Top index + arrow -->
+    <text x="28" y="34" fill="#6D6A64" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.8">02</text>
+    <path d="M 404 34 L 413 25 M 406.5 25 L 413 25 L 413 31.5" fill="none" stroke="#6D6A64" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Title + clean 2-line max description -->
+    <text x="28" y="74" fill="#F0EFEA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6">Hortus</text>
+    <text x="28" y="102" fill="#9E9B94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.2">Offline native Markdown app powered by one</text>
+    <text x="28" y="122" fill="#9E9B94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.2">Rust core. 22 Mermaid types, no WebView.</text>
+
+    <!-- Hairline + quiet metadata -->
+    <line x1="28" y1="145" x2="414" y2="145" stroke="#21201E" stroke-width="1"/>
+    <text x="28" y="167" fill="#6D6A64" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.2">macOS · Linux · Android · iOS · CLI · MCP</text>
+    <text x="414" y="167" text-anchor="end" fill="#6D6A64" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.2">AGPL-3.0</text>
+  </g>
+
+  <rect x="0.75" y="0.75" width="440.5" height="184.5" rx="14" fill="none" stroke="#272624" stroke-width="1.1"/>
+</svg>
