@@ -17,8 +17,8 @@
 
 <p align="center">
   <sub>
-    <a href="https://groundgrounder.github.io/Hortus/">Hortus Website</a>
+    <a href="https://groundgrounder.github.io/Hortus/">Hortus</a>
     &nbsp;·&nbsp;
-    <a href="https://github.com/groundgrounder/Yggdrasill/releases">Yggdrasill Releases</a>
+    <a href="https://github.com/groundgrounder/Yggdrasill/releases">Yggdrasill</a>
   </sub>
 </p>
